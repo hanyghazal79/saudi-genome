@@ -1,0 +1,21 @@
+# Stage 1: Build Flutter Web App
+FROM ghcr.io/cirruslabs/flutter:3.35.1 AS build-stage
+
+WORKDIR /app
+
+# Copy project files
+COPY . .
+
+# Get dependencies and build for web
+RUN flutter pub get
+RUN flutter build web --release
+
+# Stage 2: Serve with Nginx
+FROM nginx:alpine
+
+# Copy build artifacts from build-stage
+COPY --from=build-stage /app/build/web /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

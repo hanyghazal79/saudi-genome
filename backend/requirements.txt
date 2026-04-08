@@ -1,0 +1,52 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+
+# Data processing & analysis
+pandas
+numpy
+scipy
+scikit-learn
+
+# Survival analysis
+lifelines
+scikit-survival
+
+# Database
+sqlalchemy
+psycopg2-binary
+alembic
+
+# Caching
+redis
+hiredis
+
+# File handling
+python-multipart
+openpyxl
+
+# PDF generation
+reportlab
+weasyprint
+
+
+# Explainability
+shap
+
+# Bioinformatics tools
+biopython
+
+# Logging & monitoring
+python-json-logger
+structlog
+
+# Testing
+pytest
+pytest-asyncio
+httpx
+
+# Development
+black
+flake8
+mypy

@@ -1,0 +1,19 @@
+CONN STR
+========
+postgresql://postgres.fqdoguopcufclddtuxdx:#R1A2L3@supabase@aws-0-eu-west-1.pooler.supabase.com:6543/postgres
+
+
+DETAILS
+=======
+host:
+aws-0-eu-west-1.pooler.supabase.com
+
+port:
+6543
+
+database:
+postgres
+
+user:
+postgres.fqdoguopcufclddtuxdx
+

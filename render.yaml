@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: saudi-genome-backend
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: backend/Dockerfile
+    autoDeploy: true
+    healthCheckPath: /docs

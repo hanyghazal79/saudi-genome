@@ -1,0 +1,13 @@
+backend/venv/
+backend/data/
+frontend/build/
+*.pyc
+__pycache__/
+*.log
+.dart_tool/
+*.pkl
+*.png
+*.pkl
+*.pt
+*.npy
+*.png

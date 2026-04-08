@@ -1,0 +1,132 @@
+version: '3.9'
+
+services:
+  # =========================================================================
+  # FastAPI Backend
+  # =========================================================================
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: saudi-genome-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "postgresql://genomics:secure_password@postgres:5432/saudi_genome"
+      ENVIRONMENT: "production"
+      CORS_ORIGINS: "*"
+      API_LOG_LEVEL: "INFO"
+      MAX_FILE_SIZE_MB: 50
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    networks:
+      - saudi-genome-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  # =========================================================================
+  # PostgreSQL Database
+  # =========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: saudi-genome-postgres
+    environment:
+      POSTGRES_USER: genomics
+      POSTGRES_PASSWORD: secure_password
+      POSTGRES_DB: saudi_genome
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - saudi-genome-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U genomics -d saudi_genome"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =========================================================================
+  # Redis Cache
+  # =========================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: saudi-genome-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - saudi-genome-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =========================================================================
+  # Flutter Web Frontend (Nginx)
+  # =========================================================================
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: saudi-genome-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      BACKEND_URL: "http://backend:8000"
+      FRONTEND_ENV: "production"
+    depends_on:
+      - backend
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    networks:
+      - saudi-genome-net
+    restart: unless-stopped
+
+  # =========================================================================
+  # pgAdmin for Database Management
+  # =========================================================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: saudi-genome-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@saudi-genome.local
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - saudi-genome-net
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  saudi-genome-net:
+    driver: bridge

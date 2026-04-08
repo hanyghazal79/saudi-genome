@@ -1,0 +1,22 @@
+{
+  "c_index": 0.5859013685700802,
+  "auc_5y": 0.5669708849731177,
+  "brier_5y_calibrated": 0.1389136013858706,
+  "calibration_slope_calibrated": 0.9750355416088194,
+  "calibration_intercept_calibrated": -0.03709771756611938,
+  "model_version": "production-1.0",
+  "train_samples": 2145,
+  "test_samples": 920,
+  "features_used": [
+    "age",
+    "high_risk_gene",
+    "moderate_risk_gene",
+    "til_score_cont",
+    "ror_score",
+    "proliferation_score",
+    "subtype_LumA",
+    "subtype_LumB",
+    "subtype_Basal",
+    "subtype_Her2"
+  ]
+}

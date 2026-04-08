@@ -1,0 +1,6 @@
+##fileformat=VCFv4.2
+##INFO=<ID=CSQ,Type=String>
+##INFO=<ID=AF,Type=Float>
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+17	7579472	rs121912651	G	A	130	PASS	CSQ=missense_variant;AF=0.025
+3	178916876	rs121913279	A	C	115	PASS	CSQ=missense_variant;AF=0.018
